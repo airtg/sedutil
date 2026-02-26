@@ -126,8 +126,19 @@ void DtaDev::discovery0()
     hdr = (Discovery0Header *) d0Response;
     LOG(D3) << "Dumping D0Response";
     IFLOG(D3) DtaHexDump(hdr, SWAP32(hdr->length));
+    if (SWAP32(hdr->length) < 48) {
+        LOG(E) << "D0 response header too short: " << SWAP32(hdr->length);
+        return;
+    }
+    if (SWAP32(hdr->length) > MIN_BUFFER_LENGTH) {
+        LOG(E) << "D0 response header too long: " << SWAP32(hdr->length);
+        return;
+    }
     epos = epos + SWAP32(hdr->length);
-    cpos = cpos + 48; // TODO: check header version
+    if (SWAP32(hdr->revision) != 1) {
+        LOG(W) << "D0 response header revision mismatch: " << SWAP32(hdr->revision);
+    }
+    cpos = cpos + 48;
 
     do {
         body = (Discovery0Features *) cpos;
