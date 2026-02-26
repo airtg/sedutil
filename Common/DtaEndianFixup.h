@@ -33,10 +33,16 @@ along with sedutil.  If not, see <http://www.gnu.org/licenses/>.
 #pragma once
 #ifdef __gnu_linux__
 #include <endian.h>
-#if __BYTE_ORDER != __LITTLE_ENDIAN
-#error This code does not support big endian architectures
 #endif
-#endif
+
+#if defined(__gnu_linux__) && (__BYTE_ORDER == __BIG_ENDIAN)
+/** change the "endianess" of a 16bit field */
+#define SWAP16(x) (x)
+/** change the "endianess" of a 32bit field */
+#define SWAP32(x) (x)
+/** change the "endianess" of a 64bit field */
+#define SWAP64(x) (x)
+#else
 /** change the "endianess" of a 16bit field */
 #define SWAP16(x) ((uint16_t) ((x & 0x00ff) << 8) | ((x & 0xff00) >> 8))
 /** change the "endianess" of a 32bit field */
@@ -47,3 +53,4 @@ along with sedutil.  If not, see <http://www.gnu.org/licenses/>.
 	((uint64_t) (SWAP32((x & 0x00000000ffffffff)) << 32) | \
 	((uint64_t) (SWAP32((x >> 32))) )    \
 	)
+#endif
